@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMidnightReminder, REMINDER_TEXT } from '../extensions/midnight-reminder.ts';
+import { createMidnightReminder, REMINDER_TEXT } from '../src/reminder.js';
+import shippedExtension from '../extensions/midnight-reminder.ts';
 
 function rig(mode = 'tui', initial = new Date(2026, 11, 19, 0, 0)) {
   let now = initial;
@@ -45,6 +46,27 @@ function rig(mode = 'tui', initial = new Date(2026, 11, 19, 0, 0)) {
 
 const at = (day, hour, minute) => new Date(2026, 11, day, hour, minute);
 const message = [REMINDER_TEXT, 'info'];
+
+test('shipped Pi entry registers preview and session lifecycle hooks', async () => {
+  const handlers = {};
+  const commands = {};
+  const pi = {
+    on: (name, handler) => { handlers[name] = handler; },
+    registerCommand: (name, options) => { commands[name] = options.handler; },
+  };
+  shippedExtension(pi);
+  assert.equal(typeof handlers.session_start, 'function');
+  assert.equal(typeof handlers.session_shutdown, 'function');
+  assert.equal(typeof commands['bedtime-test'], 'function');
+
+  const notifications = [];
+  const context = {
+    mode: 'tui',
+    ui: { notify: (text, level) => notifications.push([text, level]) },
+  };
+  await commands['bedtime-test']('', context);
+  assert.deepEqual(notifications, [[REMINDER_TEXT, 'info']]);
+});
 
 test('interactive startup checks immediately and starts one 30s timer; repeated ticks stay silent', () => {
   const r = rig();

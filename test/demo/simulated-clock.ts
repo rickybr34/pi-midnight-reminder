@@ -1,5 +1,5 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { createMidnightReminder } from "../../extensions/midnight-reminder.ts";
+import { createMidnightReminder } from "../../src/reminder.js";
 
 // Explicitly loaded demo entry point; never auto-discovered as a production extension.
 let clock = new Date(2026, 11, 18, 23, 59);
