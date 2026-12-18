@@ -4,7 +4,7 @@ From the repository root, run:
 
 ```sh
 npm test
-../pi-tools/node_modules/.bin/pi -e ./test/demo/simulated-clock.ts
+pi -e ./test/demo/simulated-clock.ts
 ```
 
 Load **only** this demo entry point: it imports and runs the real reminder adapter with a test clock and a one-second scheduler instead of the production 30-second scheduler. It is under `test/demo/`, outside Pi's `.pi/extensions/` auto-discovery. The Pi TUI must stay open and awake for ticks to run. No model prompt is needed.
