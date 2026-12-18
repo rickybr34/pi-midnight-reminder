@@ -1,6 +1,6 @@
 # Midnight Reminder Pi Extension
 
-CS 480 Week 1 group project.
+CS 480 project.
 
 ## Acceptance criteria
 
