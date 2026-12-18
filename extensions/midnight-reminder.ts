@@ -12,16 +12,17 @@ type Runtime = {
 
 export function createMidnightReminder(runtime: Runtime) {
   return function midnightReminder(pi: ExtensionAPI) {
-    let timer: unknown;
-    let active = false;
+    let stopSchedule: (() => void) | undefined;
     const reminded = new Set<string>();
 
     pi.on("session_start", (_event, ctx) => {
-      if (timer !== undefined) runtime.clearInterval(timer);
-      active = false;
+      stopSchedule?.();
+      stopSchedule = undefined;
       reminded.clear();
-      if (ctx.mode !== "tui") { timer = undefined; return; }
-      active = true;
+      if (ctx.mode !== "tui") return;
+
+      let active = true;
+      let timer: unknown;
       const check = () => {
         if (!active) return;
         const date = eligibleDate(runtime.now());
@@ -32,12 +33,15 @@ export function createMidnightReminder(runtime: Runtime) {
       };
       check();
       timer = runtime.setInterval(check, 30_000);
+      stopSchedule = () => {
+        active = false;
+        runtime.clearInterval(timer);
+      };
     });
 
     pi.on("session_shutdown", () => {
-      active = false;
-      if (timer !== undefined) runtime.clearInterval(timer);
-      timer = undefined;
+      stopSchedule?.();
+      stopSchedule = undefined;
     });
 
     pi.registerCommand("bedtime-test", {
